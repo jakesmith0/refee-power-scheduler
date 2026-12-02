@@ -41,12 +41,20 @@ Build Refee Power Scheduler: a public Apache-2.0 Android application for unatten
 - Timed self-test implemented: OFF +30s, ON +90s, verify +100s with hard expiry.
 - Commissioning UI implemented with seven day rules, Monday copy shortcuts, diagnostics, self-test, hardening and legacy takeover controls.
 
+## Field validation state
+
+- Debug APK has been installed on a representative Refee x301 Android 9 field display with the weekly schedule left disabled.
+- In-app diagnostics confirmed root access, writable LCD power control, panel ON state and exact-alarm availability.
+- In-app background hardening was exercised successfully: device-idle exemption and background app-ops were applied.
+- Existing signage playback was restored foreground after diagnostics and the LCD remained ON.
+- Timed OFF/ON self-test has not yet been run.
+- Deployment-specific/private details may be kept in a git-ignored .local/FIELD_STATE.md on the operator Mac and must never be committed.
+
 ## Next actions
 
-1. Complete public docs/CI and initialise/push the GitHub repository.
-2. Install debug APK on a representative Refee display.
-3. Verify diagnostics/root/profile without changing panel state.
-4. Run the timed panel self-test and inspect actual sysfs/ADB behaviour.
-5. Fix any hardware-specific issues and repeat until reliable.
-6. Only after a passed test, consider disabling the factory Power Alarm app.
-7. Soak repeated schedule transitions and unexpected reboot behaviour before declaring v0.1 production-ready.
+1. Run the timed panel self-test during an acceptable short interruption window.
+2. Verify OFF read-back, ON recovery, continuous uptime and normal signage recovery.
+3. Fix any hardware-specific issue and repeat until the self-test is consistently reliable.
+4. Only after a passed test, consider disabling the factory Power Alarm app.
+5. Obtain the real deployment schedule separately from example documentation.
+6. Soak repeated transitions plus app/process restart and unexpected reboot behaviour before declaring v0.1 production-ready.
