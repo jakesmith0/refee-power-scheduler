@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+- Reworked the commissioning UI around a plain-English timer summary: current panel state, whether the timer is active, configured weekly rule, next two actions, and fail-safe behaviour.
+- Expanded operator labels and descriptions for schedule application, self-test, reliability hardening, and factory-scheduler takeover.
+
 ### Added
 - Initial Android project and public documentation.
 - Timezone-aware seven-day schedule engine.

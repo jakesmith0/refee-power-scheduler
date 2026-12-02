@@ -33,7 +33,7 @@ Build Refee Power Scheduler: a public Apache-2.0 Android application for unatten
 - Local validation: 13 unit tests pass, Android lint reports no issues, debug APK builds successfully.
 - GitHub Actions runs unit tests, lint and APK build on every push.
 - Package: io.github.jakesmith0.refeepowerscheduler.
-- Version: 0.1.0-dev / code 1.
+- Version: 0.1.0-alpha1 / code 2.
 - Pure Kotlin weekly schedule engine implemented.
 - 13 unit tests pass, covering DST, fail-ON recovery and stale/missed transition execution policy.
 - Refee root LCD power adapter implemented.

@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">Refee Power Scheduler</string>
     <string name="app_tagline">Reliability-first weekly LCD power scheduling. Failure defaults to ON.</string>
-    <string name="schedule_enabled">Schedule enabled</string>
     <string name="schedule_help">Use Monday as a template, then adjust individual days as needed.</string>
     <string name="notification_channel_name">Power scheduler</string>
     <string name="notification_title">Power schedule active</string>

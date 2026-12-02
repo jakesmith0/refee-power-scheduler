@@ -1,5 +1,6 @@
 package io.github.jakesmith0.refeepowerscheduler
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -29,6 +30,7 @@ class MainActivity : Activity() {
     private val repository by lazy { ScheduleRepository(this) }
     private lateinit var scheduleSwitch: Switch
     private lateinit var zoneEdit: EditText
+    private lateinit var summaryText: TextView
     private lateinit var statusText: TextView
     private lateinit var logText: TextView
     private val rows = linkedMapOf<DayOfWeek, DayRow>()
@@ -52,6 +54,7 @@ class MainActivity : Activity() {
         refreshStatus()
     }
 
+    @SuppressLint("SetTextI18n")
     private fun buildUi() {
         val scroll = ScrollView(this)
         val root = LinearLayout(this).apply {
@@ -71,17 +74,26 @@ class MainActivity : Activity() {
             setPadding(0, dp(4), 0, dp(14))
         })
 
-        statusText = TextView(this).apply {
-            textSize = 14f
+        root.addView(label("Timer status"))
+        summaryText = TextView(this).apply {
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, 0, 0, dp(10))
             setTextIsSelectable(true)
         }
-        root.addView(statusText, matchWrap())
-        root.addView(button("Refresh status") { refreshStatus() })
+        root.addView(summaryText, matchWrap())
+        root.addView(button("Refresh timer status") { refreshStatus() })
 
-        scheduleSwitch = Switch(this).apply { text = getString(R.string.schedule_enabled) }
+        root.addView(label("Automatic weekly timer"))
+        scheduleSwitch = Switch(this).apply { text = "Enable automatic ON/OFF schedule" }
         root.addView(scheduleSwitch, matchWrap())
+        root.addView(TextView(this).apply {
+            text = "Changes below do nothing until you press Save & apply timer. If the device unexpectedly restarts, the fail-safe behaviour is to leave the screen ON until the next genuine OFF event."
+            textSize = 13f
+            setPadding(0, dp(2), 0, dp(8))
+        })
 
-        root.addView(label("Schedule timezone (IANA)"))
+        root.addView(label("Schedule timezone"))
         zoneEdit = EditText(this).apply {
             setSingleLine(true)
             hint = "Europe/London"
@@ -94,9 +106,13 @@ class MainActivity : Activity() {
             textSize = 13f
         })
 
+        root.addView(TextView(this).apply {
+            text = "For Scheduled days, the first time is ON and the second is OFF."
+            textSize = 13f
+        })
         val presets = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        presets.addView(button("Mon → all") { copyMonday(all = true) }, weighted())
-        presets.addView(button("Mon → weekdays") { copyMonday(all = false) }, weighted())
+        presets.addView(button("Copy Monday to every day") { copyMonday(all = true) }, weighted())
+        presets.addView(button("Copy Monday to Mon–Fri") { copyMonday(all = false) }, weighted())
         root.addView(presets, matchWrap())
 
         DayOfWeek.entries.forEach { day ->
@@ -104,17 +120,31 @@ class MainActivity : Activity() {
             rows[day] = holder.first
             root.addView(holder.second, matchWrap())
         }
-        root.addView(button("Save and apply schedule") { saveSchedule() })
-        root.addView(button("Run timed panel self-test") { runSelfTest() })
-        root.addView(button("Apply background hardening") {
+        root.addView(button("SAVE & APPLY TIMER") { saveSchedule() })
+
+        root.addView(label("Commissioning & reliability"))
+        root.addView(TextView(this).apply {
+            text = "The panel self-test turns the visible display OFF after 30 seconds, turns it back ON one minute later, then verifies the panel state and that Android stayed running."
+            textSize = 13f
+        })
+        root.addView(button("Test panel timer (about 100 seconds)") { runSelfTest() })
+        root.addView(button("Apply reliability / background permissions") {
             HardeningManager.apply(this)
             refreshStatus()
         })
-        root.addView(button("Take control from factory Power Alarm") { takeControl() })
+        root.addView(button("Disable factory Power Alarm after successful test") { takeControl() })
         root.addView(button("Restore factory Power Alarm") {
             LegacySchedulerManager.restore()
             refreshStatus()
         })
+
+        root.addView(label("Technical diagnostics"))
+        statusText = TextView(this).apply {
+            textSize = 13f
+            typeface = Typeface.MONOSPACE
+            setTextIsSelectable(true)
+        }
+        root.addView(statusText, matchWrap())
 
         root.addView(label("Recent scheduler events"))
         logText = TextView(this).apply {
@@ -279,6 +309,7 @@ class MainActivity : Activity() {
             }
         }
     }
+    @SuppressLint("SetTextI18n")
     private fun refreshStatus() {
         val schedule = repository.load()
         val hardware = Hardware.controller().status()
@@ -290,13 +321,45 @@ class MainActivity : Activity() {
             LegacySchedulerManager.isEnabled(this) -> "enabled"
             else -> "disabled"
         }
-        val next = runCatching { ScheduleEngine.nextTransition(schedule, Instant.now()) }.getOrNull()
-        val nextText = if (next == null) "none" else {
-            val zone = ZoneId.of(schedule.zoneId)
-            val whenText = Instant.ofEpochMilli(next.epochMillis).atZone(zone)
-                .format(DateTimeFormatter.ofPattern("EEE dd MMM HH:mm z"))
-            "${next.type} at $whenText"
+
+        val now = Instant.now()
+        val zone = runCatching { ZoneId.of(schedule.zoneId) }.getOrDefault(ZoneId.of("Europe/London"))
+        val formatter = DateTimeFormatter.ofPattern("EEE dd MMM 'at' HH:mm z")
+        val next = runCatching { ScheduleEngine.nextTransition(schedule, now) }.getOrNull()
+        val following = next?.let {
+            runCatching {
+                ScheduleEngine.nextTransition(schedule, Instant.ofEpochMilli(it.epochMillis + 1))
+            }.getOrNull()
         }
+
+        fun describe(transition: PlannedTransition?): String = transition?.let {
+            val whenText = Instant.ofEpochMilli(it.epochMillis).atZone(zone).format(formatter)
+            "${it.type} — $whenText"
+        } ?: "None armed"
+
+        val timerHeadline = when {
+            test.active -> "SELF-TEST ACTIVE"
+            schedule.enabled -> "TIMER ACTIVE"
+            else -> "TIMER NOT ACTIVE"
+        }
+        val timerMeaning = when {
+            test.active -> "A temporary commissioning test is controlling the panel right now."
+            schedule.enabled -> "Automatic weekly ON/OFF control is enabled."
+            else -> "This app is not currently allowed to turn the screen off automatically."
+        }
+
+        summaryText.text = buildString {
+            appendLine(timerHeadline)
+            appendLine(timerMeaning)
+            appendLine()
+            appendLine("Screen right now: $panelState")
+            appendLine("Configured: ${weeklyRuleSummary(schedule)}")
+            appendLine("Next action: ${describe(next)}")
+            if (following != null) appendLine("Following action: ${describe(following)}")
+            appendLine()
+            append("Fail-safe: after an unexpected reboot/power loss the screen stays ON until the next genuine scheduled OFF event.")
+        }
+
         statusText.text = buildString {
             appendLine("Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             appendLine("Hardware: ${hardware.profileName}")
@@ -305,7 +368,7 @@ class MainActivity : Activity() {
             appendLine("Panel state: $panelState")
             appendLine("Schedule: ${if (schedule.enabled) "enabled" else "disabled"}")
             appendLine("Timezone: ${schedule.zoneId}")
-            appendLine("Next transition: $nextText")
+            appendLine("Next transition: ${describe(next)}")
             appendLine("Exact alarms: ${yesNo(hardening.exactAlarms)}")
             appendLine("Battery idle exempt: ${yesNo(hardening.batteryExempt)}")
             appendLine("Self-test: ${if (test.active) "ACTIVE — ${test.result}" else test.result}")
@@ -313,6 +376,21 @@ class MainActivity : Activity() {
             append("Device: ${hardware.details}")
         }
         logText.text = EventLogRepository(this).read().ifBlank { "No events recorded yet." }
+    }
+
+    private fun weeklyRuleSummary(schedule: WeeklySchedule): String {
+        if (!schedule.enabled) return "not active"
+        val rules = DayOfWeek.entries.map { schedule.days[it] ?: DaySchedule() }
+        if (rules.distinct().size == 1) {
+            val rule = rules.first()
+            return when (rule.mode) {
+                DayMode.ALWAYS_ON -> "every day Always ON"
+                DayMode.ALWAYS_OFF -> "every day Always OFF"
+                DayMode.SCHEDULED ->
+                    "every day ON ${rule.onTime.format(timeFormat)} / OFF ${rule.offTime.format(timeFormat)}"
+            }
+        }
+        return "custom weekly schedule"
     }
 
     private fun label(text: String) = TextView(this).apply {
