@@ -15,10 +15,23 @@ android {
         versionName = "0.1.0-alpha1"
     }
 
+    signingConfigs {
+        val releaseStore = System.getenv("REFEE_ANDROID_KEYSTORE_FILE")
+        if (!releaseStore.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("REFEE_ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("REFEE_ANDROID_KEY_ALIAS") ?: "release"
+                keyPassword = System.getenv("REFEE_ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

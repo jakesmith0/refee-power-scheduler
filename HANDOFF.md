@@ -48,14 +48,14 @@ Build Refee Power Scheduler: a public Apache-2.0 Android application for unatten
 - In-app background hardening was exercised successfully: device-idle exemption and background app-ops were applied.
 - Existing signage playback was restored foreground after diagnostics.
 - A locally armed 3-second LCD preflight verified panel state 1 → 0 → 1 while Android uptime and signage focus continued uninterrupted.
-- Timed app-driven OFF/ON self-test has not yet been run.
+- The full app-driven OFF/ON self-test has passed on a representative Refee field unit: OFF and ON were both read back successfully and Android uptime remained continuous.
+- The factory Power Alarm package was disabled after the successful test, without deleting vendor firmware.
+- A real recurring weekly schedule has been applied and an exact Android alarm for its next OFF transition is armed; customer-specific hours remain private and are not recorded here.
 - Deployment-specific/private details may be kept in a git-ignored .local/FIELD_STATE.md on the operator Mac and must never be committed.
 
 ## Next actions
 
-1. Run the timed panel self-test during an acceptable short interruption window.
-2. Verify OFF read-back, ON recovery, continuous uptime and normal signage recovery.
-3. Fix any hardware-specific issue and repeat until the self-test is consistently reliable.
-4. Only after a passed test, consider disabling the factory Power Alarm app.
-5. Obtain the real deployment schedule separately from example documentation.
-6. Soak repeated transitions plus app/process restart and unexpected reboot behaviour before declaring v0.1 production-ready.
+1. Publish and verify the signed v0.1.0-alpha1 GitHub prerelease.
+2. Migrate the representative field unit from the temporary debug-signed build to the stable release signing identity while preserving its private schedule/configuration.
+3. Confirm the signed build re-arms the same next transition and remains fail-safe ON throughout migration.
+4. Observe real scheduled OFF/ON transitions and continue soak testing app/process restart and unexpected reboot behaviour before declaring v0.1 production-ready.

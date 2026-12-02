@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha1 — 2026-12-02
 
 ### Changed
 - Reworked the commissioning UI around a plain-English timer summary: current panel state, whether the timer is active, configured weekly rule, next two actions, and fail-safe behaviour.
