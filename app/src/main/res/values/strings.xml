@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Refee Power Scheduler</string>
+    <string name="notification_channel_name">Power scheduler</string>
+    <string name="notification_title">Power schedule active</string>
+</resources>
