@@ -44,6 +44,17 @@ object AlarmCoordinator {
         return next
     }
 
+    fun armedTransition(context: Context, schedule: WeeklySchedule): PlannedTransition? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getLong(EXTRA_REVISION, -1L) != schedule.revision) return null
+        val epoch = prefs.getLong(EXTRA_EPOCH, -1L)
+        if (epoch <= 0L) return null
+        val type = runCatching {
+            TransitionType.valueOf(prefs.getString(EXTRA_TYPE, null) ?: return null)
+        }.getOrNull() ?: return null
+        return PlannedTransition(type, epoch)
+    }
+
     fun repairIfNeeded(context: Context, schedule: WeeklySchedule, now: Instant = Instant.now()) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val plannedEpoch = prefs.getLong(EXTRA_EPOCH, -1L)

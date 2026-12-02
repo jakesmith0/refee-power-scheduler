@@ -326,6 +326,7 @@ class MainActivity : Activity() {
         val zone = runCatching { ZoneId.of(schedule.zoneId) }.getOrDefault(ZoneId.of("Europe/London"))
         val formatter = DateTimeFormatter.ofPattern("EEE dd MMM 'at' HH:mm z")
         val next = runCatching { ScheduleEngine.nextTransition(schedule, now) }.getOrNull()
+        val armed = AlarmCoordinator.armedTransition(this, schedule)
         val following = next?.let {
             runCatching {
                 ScheduleEngine.nextTransition(schedule, Instant.ofEpochMilli(it.epochMillis + 1))
@@ -339,12 +340,14 @@ class MainActivity : Activity() {
 
         val timerHeadline = when {
             test.active -> "SELF-TEST ACTIVE"
-            schedule.enabled -> "TIMER ACTIVE"
+            schedule.enabled && armed != null -> "TIMER ACTIVE — ARMED"
+            schedule.enabled -> "TIMER CONFIGURED — NOT ARMED"
             else -> "TIMER NOT ACTIVE"
         }
         val timerMeaning = when {
             test.active -> "A temporary commissioning test is controlling the panel right now."
-            schedule.enabled -> "Automatic weekly ON/OFF control is enabled."
+            schedule.enabled && armed != null -> "The weekly schedule is enabled and Android has an alarm armed for the next change."
+            schedule.enabled -> "The weekly hours are saved, but no current Android alarm is recorded. Press Save & apply timer."
             else -> "This app is not currently allowed to turn the screen off automatically."
         }
 
@@ -354,8 +357,9 @@ class MainActivity : Activity() {
             appendLine()
             appendLine("Screen right now: $panelState")
             appendLine("Configured: ${weeklyRuleSummary(schedule)}")
-            appendLine("Next action: ${describe(next)}")
-            if (following != null) appendLine("Following action: ${describe(following)}")
+            appendLine("Next scheduled action: ${describe(next)}")
+            appendLine("Actually armed alarm: ${describe(armed)}")
+            if (following != null) appendLine("Following scheduled action: ${describe(following)}")
             appendLine()
             append("Fail-safe: after an unexpected reboot/power loss the screen stays ON until the next genuine scheduled OFF event.")
         }
