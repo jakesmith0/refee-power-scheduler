@@ -61,12 +61,12 @@ class MainActivity : Activity() {
         scroll.addView(root)
 
         root.addView(TextView(this).apply {
-            text = "Refee Power Scheduler"
+            text = getString(R.string.app_name)
             textSize = 24f
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "Reliability-first weekly LCD power scheduling. Failure defaults to ON."
+            text = getString(R.string.app_tagline)
             textSize = 15f
             setPadding(0, dp(4), 0, dp(14))
         })
@@ -78,7 +78,7 @@ class MainActivity : Activity() {
         root.addView(statusText, matchWrap())
         root.addView(button("Refresh status") { refreshStatus() })
 
-        scheduleSwitch = Switch(this).apply { text = "Schedule enabled" }
+        scheduleSwitch = Switch(this).apply { text = getString(R.string.schedule_enabled) }
         root.addView(scheduleSwitch, matchWrap())
 
         root.addView(label("Schedule timezone (IANA)"))
@@ -90,7 +90,7 @@ class MainActivity : Activity() {
 
         root.addView(label("Weekly schedule"))
         root.addView(TextView(this).apply {
-            text = "Use Monday as a template, then adjust individual days as needed."
+            text = getString(R.string.schedule_help)
             textSize = 13f
         })
 

@@ -28,6 +28,11 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { buildConfig = true }
+
+    lint {
+        // API 34 is intentional for the initial signage validation baseline.
+        disable += "OldTargetApi"
+    }
 }
 
 dependencies {

@@ -27,7 +27,11 @@ Build Refee Power Scheduler: a public Apache-2.0 Android application for unatten
 
 ## Current implementation state
 
+- Public repository live at https://github.com/jakesmith0/refee-power-scheduler on main.
+- Initial public commit: 11b713b (Initial public alpha).
 - Android project builds with JDK 17 / SDK 34.
+- Local validation: 7 unit tests pass, Android lint reports no issues, debug APK builds successfully.
+- GitHub Actions runs unit tests, lint and APK build on every push.
 - Package: io.github.jakesmith0.refeepowerscheduler.
 - Version: 0.1.0-dev / code 1.
 - Pure Kotlin weekly schedule engine implemented.
