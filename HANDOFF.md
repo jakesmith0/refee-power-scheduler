@@ -30,12 +30,12 @@ Build Refee Power Scheduler: a public Apache-2.0 Android application for unatten
 - Public repository live at https://github.com/jakesmith0/refee-power-scheduler on main.
 - Initial public commit: 11b713b (Initial public alpha).
 - Android project builds with JDK 17 / SDK 34.
-- Local validation: 7 unit tests pass, Android lint reports no issues, debug APK builds successfully.
+- Local validation: 13 unit tests pass, Android lint reports no issues, debug APK builds successfully.
 - GitHub Actions runs unit tests, lint and APK build on every push.
 - Package: io.github.jakesmith0.refeepowerscheduler.
 - Version: 0.1.0-dev / code 1.
 - Pure Kotlin weekly schedule engine implemented.
-- 7 unit tests pass, including DST and fail-ON recovery semantics.
+- 13 unit tests pass, covering DST, fail-ON recovery and stale/missed transition execution policy.
 - Refee root LCD power adapter implemented.
 - Exact alarm coordinator, bounded OFF execution, sticky watchdog, system-event recovery and background hardening implemented.
 - Timed self-test implemented: OFF +30s, ON +90s, verify +100s with hard expiry.
@@ -46,8 +46,9 @@ Build Refee Power Scheduler: a public Apache-2.0 Android application for unatten
 - Debug APK has been installed on a representative Refee x301 Android 9 field display with the weekly schedule left disabled.
 - In-app diagnostics confirmed root access, writable LCD power control, panel ON state and exact-alarm availability.
 - In-app background hardening was exercised successfully: device-idle exemption and background app-ops were applied.
-- Existing signage playback was restored foreground after diagnostics and the LCD remained ON.
-- Timed OFF/ON self-test has not yet been run.
+- Existing signage playback was restored foreground after diagnostics.
+- A locally armed 3-second LCD preflight verified panel state 1 → 0 → 1 while Android uptime and signage focus continued uninterrupted.
+- Timed app-driven OFF/ON self-test has not yet been run.
 - Deployment-specific/private details may be kept in a git-ignored .local/FIELD_STATE.md on the operator Mac and must never be committed.
 
 ## Next actions

@@ -43,6 +43,7 @@ class SchedulerService : Service() {
         val schedule = ScheduleRepository(this).load()
         if (!schedule.enabled) {
             AlarmCoordinator.cancel(this)
+            stopSelf()
             return
         }
         if (ScheduleEngine.safeRecoveryAction(schedule, Instant.now()) == TransitionType.ON &&

@@ -17,14 +17,15 @@ class SystemEventReceiver : BroadcastReceiver() {
         if (TestRepository(context).load().active) {
             TestCoordinator.recoverInterrupted(context, reason)
         }
-        runCatching { HardeningManager.apply(context) }
-        runCatching { SchedulerService.start(context) }
         val schedule = ScheduleRepository(context).load()
         if (!schedule.enabled) {
             AlarmCoordinator.cancel(context)
+            context.stopService(Intent(context, SchedulerService::class.java))
             EventLogRepository(context).add("System event $reason; schedule disabled")
             return
         }
+        runCatching { HardeningManager.apply(context) }
+        runCatching { SchedulerService.start(context) }
         if (ScheduleEngine.safeRecoveryAction(schedule, Instant.now()) == TransitionType.ON) {
             PowerExecutor.ensureOn(context, "system recovery: $reason")
         }

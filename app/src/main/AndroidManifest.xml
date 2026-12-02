@@ -31,7 +31,7 @@
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".TestReceiver" android:exported="false" />
-        <receiver android:name=".SystemEventReceiver" android:exported="true">
+        <receiver android:name=".SystemEventReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />

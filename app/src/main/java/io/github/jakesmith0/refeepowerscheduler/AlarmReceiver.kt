@@ -31,19 +31,15 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         val desired = ScheduleEngine.desiredState(schedule, now)
-        when (type) {
-            TransitionType.ON -> {
-                if (desired == DesiredState.ON) PowerExecutor.ensureOn(context, "scheduled ON")
-                else log.add("Skipped stale ON because current weekly state is OFF")
-            }
-            TransitionType.OFF -> {
+        val execute = TransitionPolicy.shouldExecute(type, planned, now.toEpochMilli(), desired)
+        when {
+            execute && type == TransitionType.ON ->
+                PowerExecutor.ensureOn(context, "scheduled ON")
+            execute && type == TransitionType.OFF ->
+                PowerExecutor.ensureOff(context, "scheduled OFF")
+            else -> {
                 val delta = now.toEpochMilli() - planned
-                val validWindow = delta in -5_000L..120_000L
-                if (validWindow && desired == DesiredState.OFF) {
-                    PowerExecutor.ensureOff(context, "scheduled OFF")
-                } else {
-                    log.add("Skipped missed/stale OFF; deltaMs=$delta desired=$desired")
-                }
+                log.add("Skipped stale/missed $type; deltaMs=$delta desired=$desired")
             }
         }
         AlarmCoordinator.scheduleNext(context, schedule, now.plusSeconds(1))
